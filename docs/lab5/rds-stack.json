@@ -1,0 +1,151 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "TimeCapsule development PostgreSQL and nightly stop schedule",
+  "Parameters": {
+    "DbSubnetGroup": {
+      "Type": "String",
+      "Default": "timecapsule-dev-db-subnets"
+    },
+    "RdsSecurityGroupId": {
+      "Type": "AWS::EC2::SecurityGroup::Id"
+    },
+    "DbAdminPassword": {
+      "Type": "String",
+      "NoEcho": true,
+      "MinLength": 12,
+      "MaxLength": 128
+    }
+  },
+  "Resources": {
+    "Database": {
+      "Type": "AWS::RDS::DBInstance",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "DBInstanceIdentifier": "timecapsule-dev-rds",
+        "Engine": "postgres",
+        "EngineVersion": "16",
+        "DBInstanceClass": "db.t4g.micro",
+        "AllocatedStorage": "20",
+        "StorageType": "gp3",
+        "MasterUsername": "dbadmin",
+        "MasterUserPassword": {
+          "Ref": "DbAdminPassword"
+        },
+        "DBSubnetGroupName": {
+          "Ref": "DbSubnetGroup"
+        },
+        "VPCSecurityGroups": [
+          {
+            "Ref": "RdsSecurityGroupId"
+          }
+        ],
+        "AvailabilityZone": "eu-central-1a",
+        "MultiAZ": false,
+        "PubliclyAccessible": false,
+        "StorageEncrypted": true,
+        "DeletionProtection": true,
+        "BackupRetentionPeriod": 7,
+        "Tags": [
+          {
+            "Key": "Lab",
+            "Value": "lab5"
+          },
+          {
+            "Key": "Project",
+            "Value": "timecapsule"
+          },
+          {
+            "Key": "Environment",
+            "Value": "dev"
+          }
+        ]
+      }
+    },
+    "SchedulerRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "timecapsule-dev-scheduler-role",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": {
+                    "Ref": "AWS::AccountId"
+                  }
+                },
+                "ArnEquals": {
+                  "aws:SourceArn": {
+                    "Fn::Sub": "arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule-group/default"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "timecapsule-dev-rds-stop",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": "rds:StopDBInstance",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:rds:${AWS::Region}:${AWS::AccountId}:db:timecapsule-dev-rds"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "NightlyStop": {
+      "Type": "AWS::Scheduler::Schedule",
+      "DependsOn": "Database",
+      "Properties": {
+        "Name": "timecapsule-dev-rds-nightly-stop",
+        "ScheduleExpression": "cron(0 23 * * ? *)",
+        "ScheduleExpressionTimezone": "Europe/Chisinau",
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "Target": {
+          "Arn": {
+            "Fn::Sub": "arn:${AWS::Partition}:scheduler:::aws-sdk:rds:stopDBInstance"
+          },
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "SchedulerRole",
+              "Arn"
+            ]
+          },
+          "Input": "{\"DbInstanceIdentifier\":\"timecapsule-dev-rds\"}",
+          "RetryPolicy": {
+            "MaximumRetryAttempts": 0,
+            "MaximumEventAgeInSeconds": 60
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "Endpoint": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Database",
+          "Endpoint.Address"
+        ]
+      }
+    }
+  }
+}
