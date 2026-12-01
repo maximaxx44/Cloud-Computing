@@ -42,10 +42,22 @@ if (PHP_SAPI !== 'cli') {
     });
 }
 
-// Sessions are plain files in storage/sessions/.
+// Use shared sessions when a DynamoDB table is configured.
 function start_session(): void
 {
-    session_save_path(ROOT_DIR . '/storage/sessions');
+    $sessionTable = config('DYNAMODB_SESSION_TABLE');
+    if ($sessionTable === null) {
+        session_save_path(ROOT_DIR . '/storage/sessions');
+    } else {
+        $client = new Aws\DynamoDb\DynamoDbClient([
+            'region' => config('AWS_REGION', 'eu-central-1'),
+        ]);
+        $handler = Aws\DynamoDb\SessionHandler::fromClient($client, [
+            'table_name' => $sessionTable,
+        ]);
+        ini_set('session.gc_probability', '0');
+        $handler->register();
+    }
     session_name('timecapsule_session');
     session_set_cookie_params([
         'httponly' => true,
