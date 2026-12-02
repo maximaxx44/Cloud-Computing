@@ -14,7 +14,7 @@ exports.handler = async ({ Records }) => {
         throw new Error('Invalid capsule.sealed event');
       }
       await sleep(Number(process.env.MAIL_DELAY_SECONDS ?? 3) * 1000);
-      db = new Client({ connectionTimeoutMillis: 4000, statement_timeout: 5000 });
+      db = new Client({ ssl: { ca: require('node:fs').readFileSync(require('node:path').join(__dirname, 'rds-ca.pem'), 'utf8') }, connectionTimeoutMillis: 4000, statement_timeout: 5000 });
       await db.connect();
       const result = await db.query(
         `INSERT INTO notifications (capsule_id, user_id, recipient, message, event_key)

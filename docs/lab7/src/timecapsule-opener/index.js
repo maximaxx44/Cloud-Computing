@@ -3,7 +3,7 @@
 const { Client } = require('pg');
 
 exports.handler = async () => {
-  const db = new Client({ connectionTimeoutMillis: 4000, statement_timeout: 8000 });
+  const db = new Client({ ssl: { ca: require('node:fs').readFileSync(require('node:path').join(__dirname, 'rds-ca.pem'), 'utf8') }, connectionTimeoutMillis: 4000, statement_timeout: 8000 });
   try {
     await db.connect();
     const result = await db.query(
