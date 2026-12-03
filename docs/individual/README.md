@@ -31,7 +31,7 @@ flowchart TB
     C["CloudWatch"] --> E
 ```
 
-[Политика IAM](translate-policy.json) выдаёт `translate:TranslateText` только во Франкфурте. Для операции AWS не определяет ARN ресурса, поэтому указано `Resource: "*"`. Имя политики для роли EC2 - `timecapsule-dev-app-translate`. На ресурс политики добавляется тег `Lab=individual`. SDK использует роль EC2. `TRANSLATE_ENABLED` по умолчанию выключен, `TRANSLATE_REGION` задаёт регион из окружения. Выпуск через AMI и Auto Scaling описан в [порядке проверки](validation.md).
+[Pull request #1](https://github.com/maximaxx44/Cloud-Computing/pull/1) · [Политика IAM](translate-policy.json) выдаёт `translate:TranslateText` только во Франкфурте. Для операции AWS не определяет ARN ресурса, поэтому указано `Resource: "*"`. Имя политики для роли EC2 - `timecapsule-dev-app-translate`. На ресурс политики добавляется тег `Lab=individual`. SDK использует роль EC2. `TRANSLATE_ENABLED` по умолчанию выключен, `TRANSLATE_REGION` задаёт регион из окружения. Выпуск через AMI и Auto Scaling описан в [порядке проверки](validation.md).
 
 ## B3. Измерение
 
@@ -40,6 +40,13 @@ flowchart TB
 | Публичное письмо, RO → RU | Перевода в карточке нет | HTTP 200, русский перевод и оригинал | Требуется прогон |
 | Публичное письмо, RO → EN | Перевода в карточке нет | HTTP 200, английский перевод и оригинал | Требуется прогон |
 | Закрытая или личная капсула | Обычные правила доступа | Перевод не вызывается | Требуется прогон |
+
+В консоли Amazon Translate во Франкфурте проверил оба направления на фразе `Astăzi am deschis capsula clasei și am citit mesajul nostru.`. Сервис вернул:
+
+- RO → RU: «Сегодня мы открыли капсулу класса и прочитали наше послание.»
+- RO → EN: «Today we opened the class capsule and read our message.»
+
+Эти два результата подтверждают работу сервиса и выбранных языков в регионе. Для проверки метрики TimeCapsule нужны отдельные запросы через его карточку.
 
 ## B4. Сбой
 
