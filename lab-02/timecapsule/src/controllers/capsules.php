@@ -78,12 +78,82 @@ function capsules_show(string $id): void
     $user = current_user();
     $capsule = find_visible_capsule($id, $user);
     $isOwner = capsule_is_owner($capsule, $user);
+    $canTranslate = capsule_translation_allowed($capsule, $user);
 
+    render_capsule_details($capsule, $isOwner, $canTranslate);
+}
+
+function capsule_translation_allowed(array $capsule, ?array $user): bool
+{
+    return config_bool('TRANSLATE_ENABLED') && auth_enabled() && $user !== null
+        && $capsule['is_public'] && capsule_is_opened($capsule);
+}
+
+function capsule_translation_languages(): array
+{
+    return ['ro' => 'Romanian', 'ru' => 'Russian', 'en' => 'English'];
+}
+
+function capsules_translate(string $id): void
+{
+    $user = current_user();
+    $capsule = find_visible_capsule($id, $user);
+    if (!capsule_translation_allowed($capsule, $user)) {
+        abort(404);
+    }
+
+    $languages = capsule_translation_languages();
+    $source = $_POST['source'] ?? '';
+    $target = $_POST['target'] ?? '';
+    $message = (string) $capsule['message'];
+    $translation = null;
+
+    if (!is_string($source) || !is_string($target) || !isset($languages[$source], $languages[$target]) || $source === $target) {
+        $error = 'Choose two different supported languages.';
+    } elseif (strlen($message) > 10000 || trim($message) === '') {
+        $error = 'This message cannot be translated because of its length.';
+    } elseif (time() - (int) ($_SESSION['last_translation_at'] ?? 0) < 5) {
+        $error = 'Wait a few seconds before requesting another translation.';
+    } else {
+        $_SESSION['last_translation_at'] = time();
+        try {
+            $client = new Aws\Translate\TranslateClient([
+                'region' => config('TRANSLATE_REGION', config('AWS_REGION', 'eu-central-1')),
+                'version' => '2017-07-01',
+                'retries' => 0,
+                'http' => ['connect_timeout' => 1, 'timeout' => 3],
+            ]);
+            $result = $client->translateText([
+                'SourceLanguageCode' => $source,
+                'TargetLanguageCode' => $target,
+                'Text' => $message,
+            ]);
+            $translation = $result['TranslatedText'];
+            $error = null;
+        } catch (Aws\Exception\AwsException $exception) {
+            error_log('TimeCapsule TranslateText failed: ' . ($exception->getAwsErrorCode() ?? 'transport'));
+            $error = 'Translation is temporarily unavailable. The original is shown below.';
+        }
+    }
+
+    render_capsule_details($capsule, capsule_is_owner($capsule, $user), true, $translation, $error);
+}
+
+function render_capsule_details(
+    array $capsule,
+    bool $isOwner,
+    bool $canTranslate,
+    ?string $translation = null,
+    ?string $translationError = null
+): void {
     view('show', [
         'title' => $capsule['title'],
         'nav' => $isOwner ? 'home' : 'wall',
         'capsule' => $capsule,
         'isOwner' => $isOwner,
+        'canTranslate' => $canTranslate,
+        'translation' => $translation,
+        'translationError' => $translationError,
     ]);
 }
 

@@ -38,7 +38,35 @@ $hasFile = $capsule['file_path'] !== null;
     </span>
     <h1 style="margin-top:8px"><?= e($capsule['title']) ?></h1>
     <p class="subtitle">Sealed on <?= time_tag($capsule['created_at']) ?> · opened on <?= time_tag($capsule['opened_at']) ?></p>
+<?php if ($translationError !== null): ?>
+    <p role="alert"><?= e($translationError) ?></p>
+<?php endif; ?>
     <div class="letter"><?= e($capsule['message']) ?></div>
+<?php if ($canTranslate): ?>
+    <form class="actions" method="post" action="/capsules/<?= $id ?>/translate">
+      <?= csrf_field() ?>
+      <label>Original language
+        <select name="source">
+<?php foreach (capsule_translation_languages() as $code => $label): ?>
+          <option value="<?= e($code) ?>"><?= e($label) ?></option>
+<?php endforeach; ?>
+        </select>
+      </label>
+      <label>Translate to
+        <select name="target">
+<?php foreach (array_reverse(capsule_translation_languages(), true) as $code => $label): ?>
+          <option value="<?= e($code) ?>"><?= e($label) ?></option>
+<?php endforeach; ?>
+        </select>
+      </label>
+      <button class="btn btn-secondary" type="submit">Translate message</button>
+    </form>
+    <p class="subtitle">Translation sends the public message to Amazon Translate.</p>
+<?php if ($translation !== null): ?>
+    <h2>Machine translation</h2>
+    <div class="letter"><?= e($translation) ?></div>
+<?php endif; ?>
+<?php endif; ?>
 <?php if ($hasFile && capsule_is_image($capsule)): ?>
 
     <img class="attachment-image" src="/capsules/<?= $id ?>/file" alt="Attachment: <?= e($capsule['file_name']) ?>">
