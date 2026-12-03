@@ -11,3 +11,5 @@
 [Лабораторная работа 5 - Облачные базы данных. Amazon RDS](lab-05/README.md)
 
 [Лабораторная работа 6 - Масштабирование и балансировка нагрузки](lab-06/README.md)
+
+[Индивидуальная работа - Amazon Translate в TimeCapsule](individual/README.md)
