@@ -15,6 +15,8 @@
 
 [Задание в Moodle](https://elearning.usm.md/mod/assign/view.php?id=315493)
 
+TimeCapsule из этой лабораторной работы использован в [индивидуальной работе по Amazon Translate](../individual/README.md).
+
 ## 1. Учётная запись AWS и бюджет
 
 Создал бюджет `ZeroSpend` в AWS Budgets для контроля расходов на ресурсы лабораторной. В IAM создал отдельного пользователя `cloudstudent` для работы с AWS.
