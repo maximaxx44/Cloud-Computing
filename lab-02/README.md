@@ -97,7 +97,7 @@ aws ec2 describe-instances --instance-ids i-000f7294cd7506f9d --region eu-centra
 
 ### 7. Исходники приложения
 
-Взял учебный вариант [open_capsules_php_functional](https://github.com/msu-cloud-course/app-samples/tree/0da0c0b7539ea128e3c20d00e3d81ec8d9bedb15/open_capsules_php_functional). Исходники и скрипт находятся в [каталоге timecapsule](timecapsule/). EC2 получает код приложения из GitHub по HTTPS. Сейчас исходники размещены в подпапке общего проекта. Для выполнения пункта 7 нужен публичный проект `timecapsule` в организации GitHub, с `composer.json`, `public/`, `src/`, `views/` и отчётом в корне.
+Взял учебный вариант [open_capsules_php_functional](https://github.com/msu-cloud-course/app-samples/tree/0da0c0b7539ea128e3c20d00e3d81ec8d9bedb15/open_capsules_php_functional). Исходники и скрипт находятся в [каталоге timecapsule](timecapsule/). EC2 получает код приложения из GitHub по HTTPS. [Публичный проект TimeCapsule](https://github.com/maxim-orlov-cloud/timecapsule) опубликован в организации `maxim-orlov-cloud`. В корне находятся `composer.json`, `public/`, `src/`, `views/` и отчёт.
 
 **Почему в Git отсутствуют `vendor/` и `.env`?** Оба пути записаны в `.gitignore`. Composer восстанавливает зависимости из `composer.lock`, а `.env` создаётся на сервере из шаблона и содержит настройки подключения.
 
@@ -194,7 +194,7 @@ Revert 46a0664: HTTP 200
 | 1 | Снимок бюджета `ZeroSpend` | Вход в консоль под `cloudstudent` |
 | 2 | Экземпляр `webserver` в состоянии `Running`, три проверки состояния, вывод о стандартной странице nginx | Стандартная страница nginx в браузере по публичному IP |
 | 3-6 | Мониторинг, системный журнал, SSH, статический сайт, остановка EC2 | |
-| 7 | Исходники приложения и скрипт в каталоге TimeCapsule | Публичный проект `timecapsule` в организации GitHub с отчётом в корне |
+| 7 | Публичный проект `timecapsule` в организации GitHub с исходниками и отчётом в корне | |
 | 8-10 | Версии PHP и PostgreSQL, результат `SELECT 1`, сообщение инициализации схемы | Снимки `SELECT 1` и `php bin/init-db.php` |
 | 11 | Описание настройки nginx и результат HTTP-проверки `/health` | Снимки `nginx -t`, приложения в браузере и ответа `/health` |
 | 12 | Код `deploy.sh` и описание выполненного обновления | Снимок запуска скрипта удалённой командой `ssh` с рабочего компьютера |
