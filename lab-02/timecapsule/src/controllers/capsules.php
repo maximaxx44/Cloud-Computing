@@ -52,10 +52,34 @@ function capsules_store(): void
     $data['user_id'] = (int) $user['id'];
     $capsule = capsule_create($data);
 
-    // 3. "Send" the confirmation e-mail. This is the slow part of the request (see mailer.php).
-    $recipient = $capsule['recipient_email'] ?? $user['email'];
-    $text = sprintf('Capsule "%s" was sealed for you until %s.', $capsule['title'], format_utc($capsule['open_at']));
-    mail_send($capsule, $recipient, $text);
+    $topicArn = config('CAPSULE_EVENTS_TOPIC_ARN');
+    if ($topicArn === null) {
+        $recipient = $capsule['recipient_email'] ?? $user['email'];
+        $text = sprintf('Capsule "%s" was sealed for you until %s.', $capsule['title'], format_utc($capsule['open_at']));
+        mail_send($capsule, $recipient, $text);
+    } else {
+        try {
+            $client = new Aws\Sns\SnsClient([
+                'region' => config('AWS_REGION', 'eu-central-1'),
+                'retries' => 0,
+                'http' => ['connect_timeout' => 1, 'timeout' => 2],
+            ]);
+            $id = (int) $capsule['id'];
+            $client->publish([
+                'TopicArn' => $topicArn,
+                'Message' => json_encode([
+                    'type' => 'capsule.sealed',
+                    'event_id' => 'capsule.sealed:' . $id,
+                    'capsule_id' => $id,
+                ], JSON_THROW_ON_ERROR),
+            ]);
+        } catch (Aws\Exception\AwsException $error) {
+            error_log(sprintf('Capsule %d event publish failed: %s', $capsule['id'], $error->getAwsErrorCode() ?? 'transport'));
+            flash('error', 'Capsule sealed, but the notification could not be queued.');
+            redirect('/capsules/' . $capsule['id']);
+            return;
+        }
+    }
 
     flash('success', 'Capsule sealed.');
     redirect('/capsules/' . $capsule['id']);
