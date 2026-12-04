@@ -12,6 +12,6 @@
 
 [Лабораторная работа 6 - Масштабирование и балансировка нагрузки](lab-06/README.md)
 
-[Лабораторная работа 7 - Бессерверные вычисления и события](docs/lab7/README.md)
+[Лабораторная работа 7 - Бессерверные вычисления и события](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/docs/lab7/README.md)
 
 [Индивидуальная работа - Amazon Translate в TimeCapsule](individual/README.md)
