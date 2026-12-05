@@ -14,4 +14,6 @@
 
 [Лабораторная работа 7 - Бессерверные вычисления и события](lab-07/README.md)
 
+[Лабораторная работа 8 - Контейнеры и CI/CD](lab-08/README.md)
+
 [Индивидуальная работа - Amazon Translate в TimeCapsule](individual/README.md)
