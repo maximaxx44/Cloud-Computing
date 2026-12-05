@@ -1,0 +1,18 @@
+Id,m1
+StatusCode,Complete
+Messages,
+Full label,eu-central-1:AWS/SQS QueueName:timecapsule-dev-mail-dlq ApproximateNumberOfMessagesVisible Maximum 60
+Label,ApproximateNumberOfMessagesVisible
+2026/12/04 19:23:00,0
+2026/12/04 19:24:00,0
+2026/12/04 19:25:00,0
+2026/12/04 19:26:00,2
+2026/12/04 19:27:00,2
+2026/12/04 19:28:00,2
+2026/12/04 19:29:00,2
+2026/12/04 19:30:00,2
+2026/12/04 19:31:00,2
+2026/12/04 19:32:00,2
+2026/12/04 19:33:00,2
+2026/12/04 19:34:00,2
+2026/12/04 19:35:00,2
