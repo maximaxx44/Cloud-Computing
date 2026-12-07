@@ -1,9 +1,12 @@
 # Лабораторная работа 5 - Облачные базы данных. Amazon RDS
 
-| Параметр | Значение |
+| | |
 | --- | --- |
+| ФИО | Максим Орлов |
+| Группа | IA-2404 |
 | Уровень | Продвинутый, задания 1-12 |
-| Регион | Франкфурт, `eu-central-1` |
+| Регион | `eu-central-1` (Франкфурт) |
+| Репозиторий TimeCapsule | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
 
 [Условие задания в Moodle](https://elearning.usm.md/mod/assign/view.php?id=344592)
 
