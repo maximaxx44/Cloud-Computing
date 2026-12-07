@@ -301,6 +301,14 @@ HTTP 200 и подпись LR3 после запуска базы.
 
 Удалил временный маршрут и NAT Gateway, освободил Elastic IP и удалил стек. AWS подтвердил, что временных EC2 и Elastic IP не осталось.
 
+![Статус Deleted в списке NAT Gateways](screenshots/30-nat-gateways-deleted.png)
+
+В списке NAT Gateways временный шлюз отображается в состоянии `Deleted`.
+
+![Проверка освобождённого адреса в Elastic IPs](screenshots/31-elastic-ips-released.png)
+
+Поиск по идентификатору выделения в Elastic IPs не нашёл ресурс.
+
 ## Завершение
 
 Финальные проверки выполнены запросами HTTP, AWS CLI и выводом SSH. Временные SSH-правила сняты, NAT и его IP удалены. Elastic IP приложения и приватная зона сохраняются для следующих работ.
