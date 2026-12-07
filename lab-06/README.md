@@ -1,12 +1,13 @@
 # Лабораторная работа 6 - Масштабирование и балансировка нагрузки
 
-| Параметр | Значение |
+| | |
 | --- | --- |
-| Выполнил | Максим Орлов |
+| ФИО | Максим Орлов |
 | Группа | IA-2404 |
 | Уровень | Продвинутый |
-| Регион | Франкфурт, `eu-central-1` |
+| Регион | `eu-central-1` (Франкфурт) |
 | Приложение | TimeCapsule, PHP Functional |
+| Репозиторий TimeCapsule | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
 
 [Задание в Moodle](https://elearning.usm.md/mod/assign/view.php?id=346635)
 
