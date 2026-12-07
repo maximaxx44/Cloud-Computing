@@ -4,9 +4,9 @@
 | --- | --- |
 | ФИО | Максим Орлов |
 | Группа | IA-2404 |
-| Специальность | Прикладная информатика |
 | Уровень | Продвинутый |
 | Регион | `eu-central-1` (Франкфурт) |
+| Репозиторий TimeCapsule | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
 
 [Исходный код развёрнутой версии TimeCapsule](../lab-02/timecapsule/) · [Задание в Moodle](https://elearning.usm.md/mod/assign/view.php?id=348187)
 
@@ -136,6 +136,13 @@ flowchart LR
 
 ## Скриншоты
 
+| Задания | Подтверждения |
+| --- | --- |
+| 1-4. Отзывы | [Параметры очереди](12-review-queue-history.jpg), [повторные вызовы Lambda и redrive](01-reviews-dlq.jpg), [отзыв в DLQ](18-review-in-dlq.png), [письмо с оценкой 1](10-sns-low-review.jpg) |
+| 7. Запечатывание | [POST до и после перехода на SNS](13-seal-network.jpg) |
+| 8. Открытие | [Расписание и назначение Lambda](09-scheduler-destination.jpg), [уведомления в приложении](08-notifications.png), [письмо SNS о капсуле №85](14-sns-opening.jpg) |
+| 9. Сбой и возврат сообщений | [Повторные вызовы mailer](03-mailer-retries.jpg), [метрики рабочей очереди](11-queue-metrics.jpg), [два сообщения в DLQ](17-cloudwatch-dlq.png) |
+
 1. [Попытки обработки отзыва и возврат из DLQ](01-reviews-dlq.jpg)
 2. [Минутное расписание и запечатывание тестовой капсулы](02-schedule-seal.jpg)
 3. [Контролируемый сбой обработки двух капсул](03-mailer-retries.jpg)
@@ -151,7 +158,7 @@ flowchart LR
 13. [Письмо SNS об открытии капсулы №85](14-sns-opening.jpg)
 14. [Два сообщения в очереди ошибок после контрольного сбоя](15-dlq-visible.jpg)
 
-На снимке CloudWatch рабочая очередь показывает до двух невидимых сообщений при повторных вызовах. Для DLQ на этом снимке показан счётчик удаления за период redrive. В отдельном контрольном прогоне 4 декабря 2026 года Lambda получила каждое из двух тестовых сообщений три раза. Затем SQS для очереди `timecapsule-dev-mail-dlq` показала `ApproximateNumberOfMessages: 2`. Значение взято из атрибута очереди. В CloudWatch минутный максимум метрики `AWS/SQS ApproximateNumberOfMessagesVisible` для той же очереди вырос с 0 до 2 в 19:26 UTC. В выгрузке за 4 декабря значения равны 0 в 19:23–19:25 UTC и 2 в 19:26–19:35 UTC. [CSV из CloudWatch](16-dlq-cloudwatch.csv).
+На снимке CloudWatch рабочая очередь показывает до двух невидимых сообщений при повторных вызовах. Для DLQ на этом снимке показан счётчик удаления за период redrive. В отдельном контрольном прогоне 4 декабря 2026 года Lambda получила каждое из двух тестовых сообщений три раза. Затем SQS для очереди `timecapsule-dev-mail-dlq` показала `ApproximateNumberOfMessages: 2`. Значение взято из атрибута очереди. В CloudWatch минутный максимум метрики `AWS/SQS ApproximateNumberOfMessagesVisible` для той же очереди вырос с 0 до 2 в 19:26 UTC. В выгрузке за 4 декабря значения равны 0 в 19:23-19:25 UTC и 2 в 19:26-19:35 UTC. [CSV из CloudWatch](16-dlq-cloudwatch.csv).
 
 ![Минутный максимум видимых сообщений в timecapsule-dev-mail-dlq с 19:23 до 19:36 UTC, 4 декабря 2026](17-cloudwatch-dlq.png)
 
