@@ -2,11 +2,13 @@
 
 | | |
 | --- | --- |
-| Студент | Максим Орлов |
+| ФИО | Максим Орлов |
 | Группа | IA-2404 |
 | Уровень | Продвинутый |
+| Регион | `eu-central-1` (Франкфурт) |
 | Приложение | TimeCapsule, PHP functional |
 | Деплой | Вариант B, deploy.sh по SSH |
+| Репозиторий TimeCapsule | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
 
 ## Цель работы
 
