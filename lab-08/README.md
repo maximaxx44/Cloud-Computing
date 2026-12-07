@@ -1,6 +1,6 @@
 # Лабораторная работа 8. Контейнеры и CI/CD
 
-Максим Орлов · IA-2404 · Прикладная информатика · Продвинутый уровень
+Максим Орлов · IA-2404 · Продвинутый уровень
 
 [Репозиторий TimeCapsule](https://github.com/maxim-orlov-cloud/timecapsule) · [Задание](https://elearning.usm.md/mod/assign/view.php?id=349110) · [Теория](https://elearning.usm.md/mod/lesson/view.php?id=348278)
 
@@ -10,7 +10,13 @@
 
 ## 1. Образ и локальная проверка
 
-[Dockerfile](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/Dockerfile) собирает PHP 8.4 с Apache, драйвер PostgreSQL, зависимости Composer и файлы приложения. Архитектура образа — Linux AMD64. При сборке в образ попадает версия `APP_VERSION` из первых 12 символов хеша коммита. Конфигурация RDS и внешних сервисов передаётся при запуске. Пароль ECS передаёт из SecureString через `secrets`. Файл `.env`, журнал и пользовательские вложения исключены из сборки. Apache пишет HTTP-журнал в stdout, ошибки Apache и PHP идут в stderr. Smoke test запускает приложение и PostgreSQL 16 как два контейнера в одной локальной сети Docker на runner GitHub Actions. Тест проверяет синтаксис PHP, ответ базы через /health и версию в HTML. Отдельная сборка в CloudShell достигла лимита диска, поэтому подтверждённый результат Docker получен на runner. [Журнал smoke test](https://github.com/maxim-orlov-cloud/timecapsule/actions/runs/47534371901/job/145718411541)
+[Dockerfile](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/Dockerfile) собирает PHP 8.4 с Apache, драйвер PostgreSQL, зависимости Composer и файлы приложения. Архитектура образа - Linux AMD64. При сборке в образ попадает версия `APP_VERSION` из первых 12 символов хеша коммита. Конфигурация RDS и внешних сервисов передаётся при запуске. Пароль ECS передаёт из SecureString через `secrets`. Файл `.env`, журнал и пользовательские вложения исключены из сборки. Apache пишет HTTP-журнал в stdout, ошибки Apache и PHP идут в stderr. Smoke test запускает приложение и PostgreSQL 16 как два контейнера в одной локальной сети Docker на runner GitHub Actions. Тест проверяет синтаксис PHP, ответ базы через /health и версию в HTML. Отдельная сборка в CloudShell достигла лимита диска, поэтому подтверждённый результат Docker получен на runner. [Журнал smoke test](https://github.com/maxim-orlov-cloud/timecapsule/actions/runs/47534371901/job/145718411541)
+
+[Сценарий проверки](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/infra/lab8/smoke.sh) можно запустить из корня репозитория приложения в Bash с работающим Docker.
+
+```bash
+bash infra/lab8/smoke.sh
+```
 
 Тег коммита однозначно связывает исходники со сборкой. ECR защищает его от перезаписи, а ECS запускает образ по digest. Тег `latest` может указывать на разные сборки в разные моменты и мешает доказать, что именно было выпущено или откатилось.
 
@@ -18,11 +24,13 @@
 
 Две задачи по 0,25 vCPU и 512 МиБ размещаются в двух публичных подсетях. Публичный IP нужен для доступа к ECR и API AWS без NAT. Порт 80 задач доступен только группе балансировщика. База остаётся в приватных подсетях, её группа разрешает PostgreSQL из группы ECS. Приложение использует IP-цели, а балансировщик проверяет `/health`. При выпуске ECS сохраняет минимум 100% здоровых задач и может временно запустить до 200% от обычного числа. Circuit breaker включает откат. Для стенда демонстрационный HTTP слушатель ограничен CIDR проверяющего.
 
+Роль выполнения позволяет ECS скачать образ из ECR, писать журналы и прочитать пароль из Parameter Store. Отдельная роль задачи даёт самому PHP-приложению доступ к S3, DynamoDB и SNS.
+
 Сессия хранится в DynamoDB, файл в S3, запись о капсуле в RDS. После замены контейнера новая задача получает cookie запроса и читает те же данные из внешних сервисов. Перед выпуском миграцию выполняет одна отдельная задача ECS из нового образа. Веб-задачи не меняют схему при старте, поэтому параллельный запуск двух экземпляров не дублирует DDL.
 
 ## 3. CI/CD
 
-[GitHub Actions](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/.github/workflows/timecapsule.yml) запускает на push и pull request проверку PHP, сборку образа и HTTP smoke test с временным PostgreSQL. После успешных тестов push в `main` выпускает образ. GitHub запрашивает OIDC-токен и меняет его в AWS STS на короткоживущие полномочия. Политика доверия проверяет аудиторию `sts.amazonaws.com` и точный субъект `repo:maxim-orlov-cloud@364503643/timecapsule@1482432279:ref:refs/heads/main`.
+[GitHub Actions](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/.github/workflows/timecapsule.yml) запускает на push и pull request проверку PHP, сборку образа и HTTP smoke test с временным PostgreSQL. После успешных тестов push в `main` выпускает образ. GitHub запрашивает OIDC-токен и меняет его в AWS STS на короткоживущие полномочия. Политика доверия проверяет аудиторию `sts.amazonaws.com` и субъект OIDC, привязанный к этому репозиторию и ветке `main`.
 
 Конвейер переиспользует опубликованный immutable-тег только для того же коммита. Он создаёт ревизию task definition, проверяет результат отдельной миграции и обновляет сервис. В режиме rolling update балансировщик направляет запросы к здоровым задачам. В подвале возле `Served by` отображается версия запущенного образа.
 
@@ -51,9 +59,10 @@
 | --- | --- | --- |
 | 1 | Приватный ECR принял Linux AMD64-образ с тегом `15b5071fd671`. Политика тегов `IMMUTABLE`. | [ECR](01-ecr.png) |
 | 2 | Две задачи в `eu-central-1a` и `eu-central-1b`, обе цели ALB здоровы. После ручной остановки одной задачи та же сессия открыла капсулу №86 с HTTP 200 через другую задачу. По записи RDS найден объект S3 `lab8-proof.png`, 68 байт. Старая пустая группа `lab6-asg` удалена. | [ECS и ALB](02-ecs-two-tasks.png) |
-| 3 | Выпуск `95f4ba04e6f4` прошёл тесты, OIDC, ECR, миграцию и обновление ECS. В браузере появился новый тег в подвале. При опросе /login между 15:05:20 и 15:31:09 UTC получено 735 ответов HTTP 200. Первое появление новой версии в выборке — 15:10:41 UTC. | [Приложение](03-app-version.png) · [GitHub Actions](04-ci-success.png) · [Запуск](https://github.com/maxim-orlov-cloud/timecapsule/actions/runs/47534371901) · [Журнал опроса](08-rollout-http.csv) |
+| 3 | Выпуск `95f4ba04e6f4` прошёл тесты, OIDC, ECR, миграцию и обновление ECS. В браузере появился новый тег в подвале. При опросе `/login` получено 735 ответов HTTP 200: 172 со старой версией и 563 с новой. Новая версия впервые появилась в выборке в 15:10:41 UTC. | [Приложение](03-app-version.png) · [GitHub Actions](04-ci-success.png) · [Запуск](https://github.com/maxim-orlov-cloud/timecapsule/actions/runs/47534371901) · [Журнал опроса](08-rollout-http.csv) |
 | 4а | Коммит `081a5e9` с синтаксической ошибкой PHP завершил `test` со статусом Failure. `deploy` был пропущен. Рабочая версия продолжила отвечать. | [Остановка на тесте](05-ci-test-failure.png) · [Запуск](https://github.com/maxim-orlov-cloud/timecapsule/actions/runs/47534214434) |
 | 4б | Ревизия 4 из коммита `e594869` прошла тесты и попала в ECR. В ECS её цели возвращали HTTP 503 на /health. В 18:50:50 UTC история ECS показала ROLLBACK_SUCCESSFUL. Основной снова стала ревизия 3 с двумя задачами. GitHub Actions отметил test как Success, deploy как Failure. Во время испытания зафиксировано 196 ответов HTTP 200 на версии 95f4ba04e6f4. После проверки восстановлен рабочий код /health. | [Проверка ALB](06-ecs-health-503.png) · [События ECS](07-ecs-rollback.png) · [Запуск](https://github.com/maxim-orlov-cloud/timecapsule/actions/runs/47555444597) · [Журнал HTTP](09-rollback-http.csv) |
+| 5 | Обновлена схема после перехода на Fargate. В ADR сравнены три варианта, описаны примерная месячная стоимость, выпуск и откат. | [Схема](architecture.md) · [ADR-0007](0007-compute-platform.md) |
 
 ## Состояние стенда
 
