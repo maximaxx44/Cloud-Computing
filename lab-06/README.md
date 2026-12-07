@@ -7,7 +7,6 @@
 | Уровень | Продвинутый |
 | Регион | `eu-central-1` (Франкфурт) |
 | Приложение | TimeCapsule, PHP Functional |
-| Репозиторий TimeCapsule | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
 
 [Задание в Moodle](https://elearning.usm.md/mod/assign/view.php?id=346635)
 
