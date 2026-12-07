@@ -1,8 +1,14 @@
 # Лабораторная работа 8. Контейнеры и CI/CD
 
-Максим Орлов · IA-2404 · Продвинутый уровень
+| | |
+| --- | --- |
+| ФИО | Максим Орлов |
+| Группа | IA-2404 |
+| Уровень | Продвинутый |
+| Регион | `eu-central-1` (Франкфурт) |
+| Репозиторий TimeCapsule | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
 
-[Репозиторий TimeCapsule](https://github.com/maxim-orlov-cloud/timecapsule) · [Задание](https://elearning.usm.md/mod/assign/view.php?id=349110) · [Теория](https://elearning.usm.md/mod/lesson/view.php?id=348278)
+[Задание](https://elearning.usm.md/mod/assign/view.php?id=349110) · [Теория](https://elearning.usm.md/mod/lesson/view.php?id=348278)
 
 ## Цель
 
