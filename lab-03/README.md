@@ -125,7 +125,11 @@ SSH до базы работал через bastion, но установка Pos
 
 ![Ресурсы проекта по тегам](screenshots/10-tags.jpg)
 
-Список получен через Resource Groups Tagging API с фильтрами по проекту и номеру работы. В веб-интерфейсе Tag Editor переход открыл Resource Search, где свежие ресурсы по этому фильтру ещё не отображались.
+Список получен через Resource Groups Tagging API с фильтрами по проекту и номеру работы.
+
+![Результаты поиска в AWS Tag Editor](screenshots/21-tag-editor.png)
+
+В Tag Editor по фильтрам `Project=timecapsule` и `Lab=lab3` найдено 18 ресурсов в `eu-central-1`.
 
 ![Остановленные экземпляры и проверка оставшихся ресурсов](screenshots/11-stopped.jpg)
 
