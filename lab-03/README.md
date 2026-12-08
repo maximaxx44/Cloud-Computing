@@ -264,9 +264,9 @@ HTTP 200 и подпись LR3 после запуска базы.
 
 С `app-server` команда `dig +short db.timecapsule.internal` вернула `10.7.10.10`.
 
-![Результаты внешних DNS-запросов из Windows PowerShell](screenshots/29-windows-dns.png)
+![Проверка приватного DNS с рабочего компьютера](screenshots/32-windows-nslookup.png)
 
-Из Windows запросил у публичного резолвера `8.8.8.8` контрольный домен и приватное имя. Контрольный домен вернул запись A. Для приватного имени `Resolve-DnsName` сообщил, что имя не существует. `nslookup` также не вернул адрес, поэтому для снимка использовал вывод PowerShell.
+На рабочем компьютере в Windows PowerShell команда `nslookup db.timecapsule.internal 8.8.8.8` вернула `Non-existent domain`. Тот же резолвер вернул адреса для контрольного запроса `nslookup example.com 8.8.8.8`.
 
 ### 12. Повторный импорт и проверка приложения
 
