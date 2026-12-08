@@ -294,7 +294,26 @@ HTTP 200 и подпись LR3 после запуска базы.
 
 В браузере на странице «My capsules» видна исходная капсула «Проверка ЛР2» с одним вложением. В подвале страницы видна подпись `LR3`.
 
-### 13. Обслуживание и отказ базы
+### 13. Ручной деплой по варианту A
+
+Подключился к `app-server` через бастион командой SSH с алиасом `app`. На этом сервере подготовил отдельную копию TimeCapsule на версии `47a08f3`, затем вручную получил [коммит с подписью LR3](https://github.com/maxim-orlov-cloud/timecapsule/commit/18c88d73c59027c60461ccaadfcf8e69eacacd60) и установил зависимости из `composer.lock`. Проверил копию на локальном HTTP-порту `8033` сервера приложения с существующим PostgreSQL в RDS. Работающий каталог приложения на EC2 сохранил.
+
+Выдержка из журнала CloudShell:
+
+```text
+Before deploy: 47a08f3
+git pull --ff-only origin lab03-manual-deploy
+Updating 47a08f3..18c88d7
+Fast-forward
+composer install --no-dev --optimize-autoloader --no-interaction
+Generating optimized autoload files
+GET /health HTTP 200
+{"status":"ok","db":"ok","hostname":"ip-10-7-0-20.eu-central-1.compute.internal"}
+GET /login footer: IA-2404 · LR3
+After deploy: 18c88d7
+```
+
+### Обслуживание и отказ базы
 
 Через консоль AWS создал зональный публичный NAT Gateway в публичной подсети, назначил ему Elastic IP и добавил временный маршрут из приватной подсети. На `db-server` исходящий адрес совпал с Elastic IP шлюза. Команда `sudo dnf -y update` завершилась с результатом `Nothing to do` и `Complete!`.
 
