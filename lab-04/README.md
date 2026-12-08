@@ -261,3 +261,9 @@ Expired original link: <Code>AccessDenied</Code>
 ```
 
 У тестовой роли прикреплена политика `timecapsule-dev-app-s3`. У действующей роли сервера в текущем окружении также прикреплены `timecapsule-dev-app-translate` и `timecapsule-dev-app-sessions` для последующих работ.
+
+## Снимки S3 Console
+
+![Папки uploads и backups в S3 Console](screenshots/lab4-bucket-console.png)
+
+![Настройки правила Lifecycle в S3 Console](screenshots/lab4-lifecycle-console.png)
