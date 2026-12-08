@@ -217,3 +217,47 @@ PNG и PDF проверял через HTTP-клиент с обычной се�
 
 После проверки остановил EC2 app, db и bastion и отозвал временное правило SSH для EC2 Instance Connect. В AWS все три экземпляра перешли в состояние `stopped`. Бакет хранит вложения и их версии.
 
+## Повторная проверка S3 и IAM
+
+AWS CLI подтвердил включённое версионирование, блокировку публичного доступа и шифрование SSE-S3 (`AES256`). Обязательные теги `Project=timecapsule`, `Environment=dev`, `Owner=maximaxx44` и `Lab=lab4` присутствуют на бакете, политике S3 и обеих ролях. Правило `timecapsule-dev-noncurrent` включено для `uploads/`: переход через 30 дней, удаление через 90 дней с сохранением двух новых неактуальных версий, отмена незавершённых загрузок через 7 дней.
+
+Выдержка из вывода команд:
+
+```text
+aws s3 ls s3://$BUCKET
+PRE backups/
+PRE uploads/
+
+aws s3 ls s3://$BUCKET/uploads/
+PRE 2026/
+notes.txt
+photo.txt
+sample.pdf
+sample.png
+
+aws s3 ls s3://$BUCKET --recursive
+backups/backup.txt
+uploads/2026/10/report.txt
+uploads/photo.txt
+uploads/sample.pdf
+uploads/sample.png
+
+aws s3api head-object (ContentType, ETag, ContentLength)
+uploads/sample.png          image/png  000a1f57804c601cd0dac914370015a4  68
+uploads/2026/10/report.txt  text/plain b226e1a3649a6073b10d77b8cc66d8f5  15
+
+aws s3api list-object-versions (Key, VersionId, IsLatest)
+uploads/sample.png  null  True
+```
+
+Объект `sample.png` загрузили до включения версионирования, поэтому у его исходной версии идентификатор `null`.
+
+Повторная проверка ссылки со сроком 120 секунд:
+
+```text
+Valid link: photo placeholder
+Modified key: <Code>SignatureDoesNotMatch</Code>
+Expired original link: <Code>AccessDenied</Code>
+```
+
+У тестовой роли прикреплена политика `timecapsule-dev-app-s3`. У действующей роли сервера в текущем окружении также прикреплены `timecapsule-dev-app-translate` и `timecapsule-dev-app-sessions` для последующих работ.
