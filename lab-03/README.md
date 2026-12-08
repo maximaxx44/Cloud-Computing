@@ -6,6 +6,7 @@
 | Группа | IA-2404 |
 | Специальность | Прикладная информатика |
 | Уровень | Продвинутый, задания 1-14 |
+| Вариант обслуживания | A, через консоль AWS |
 | Номер для расчёта | 7 |
 | Регион | `eu-central-1` (Франкфурт) |
 | Репозиторий приложения | [maxim-orlov-cloud/timecapsule](https://github.com/maxim-orlov-cloud/timecapsule) |
@@ -207,7 +208,7 @@ PNG сохранился в `storage/uploads` на EBS приложения вм
 
 ![Архитектура TimeCapsule в VPC](architecture.svg)
 
-[ADR-0002. Размещение базы данных](../docs/adr/0002-database-placement.md)
+[ADR-0002. Размещение базы данных](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/docs/adr/0002-database-placement.md)
 
 ### Дополнительные контрольные вопросы
 
