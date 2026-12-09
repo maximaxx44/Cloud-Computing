@@ -7,7 +7,7 @@
 | Уровень | Продвинутый, задания 1-14 |
 | Регион | `eu-central-1` (Франкфурт) |
 
-[Условие задания в Moodle](https://elearning.usm.md/mod/assign/view.php?id=342402)
+[Отчёт в репозитории приложения](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/docs/lab4/README.md) · [Условие задания в Moodle](https://elearning.usm.md/mod/assign/view.php?id=342402)
 
 ## 1. Бакет и объекты
 
@@ -20,6 +20,8 @@
 | `backups/backup.txt` | Тестовая резервная копия |
 
 Анонимный запрос к Object URL изображения вернул HTTP 403. Браузер при таком запросе не передаёт AWS-подпись владельца. Папки представлены префиксами ключей. При создании пустой папки консоль записывает объект-маркер с ключом, оканчивающимся на `/`.
+
+При повторной проверке через кнопку Upload в консоли S3 загрузил `uploads/lab4-browser.png` (68 Б, `image/png`), `uploads/lab4-original.pdf` (414 Б, `application/pdf`) и `backups/notes.txt` (4 Б, `text/plain`). Консоль показала `Succeeded` для каждого файла.
 
 ## 2. Работа с объектами через CLI
 
@@ -158,6 +160,15 @@ CLI создал ссылку на `uploads/photo.txt` со сроком 120 с�
 
 ![Роль EC2, повторный dry-run и сверка SHA-256](screenshots/13-ec2-role-and-sync.jpg)
 
+Повторно проверил вывод команды в CloudShell на отдельном префиксе `uploads/lab4-sync-proof/`, используя исходное PNG-вложение ЛР2. Первый вызов `aws s3 sync` вывел строку загрузки. Повторный вызов с `--dryrun` завершился с кодом 0 и без строк копирования.
+
+```text
+upload: ../../tmp/tmp.iQeZtuxwZ7/lab2.png to s3://timecapsule-dev-uploads-maximaxx44/uploads/lab4-sync-proof/lab2.png
+DRY_RUN_BEGIN
+DRY_RUN_EXIT=0
+image/png 67
+```
+
 ## 11. Модуль S3 и деплой
 
 Для работы с S3 использованы AWS SDK для PHP и настройки `S3_BUCKET`, `AWS_REGION`. Модуль загружает файлы под случайным именем, удаляет по ключу и возвращает 302 на подписанный HTTPS URL на пять минут. Тип содержимого, исходное имя и режим `inline` или `attachment` подписываются вместе с запросом. В подвале страницы отображается `Amazon S3`. Релиз развернул через SSH и проверил `php -l` и `/health`.
@@ -199,6 +210,12 @@ PNG и PDF проверял через HTTP-клиент с обычной се�
 ![Проверка вложения капсулы ЛР2 через SDK на EC2](screenshots/16-old-attachment.jpg)
 
 ![Истечение исходной ссылки и маркер удаления](screenshots/19-expiry-delete-marker.jpg)
+
+![Маркер удаления вложения и сохранённая версия в консоли S3](https://raw.githubusercontent.com/maxim-orlov-cloud/timecapsule/main/docs/lab4/screenshots/lab4-console-delete-marker.jpg)
+
+[Браузерная проверка старой и новых капсул](browser-check.md)
+
+![Подписанный адрес и ответ S3 после окончания срока](screenshots/lab4-s3-browser-expired.png)
 
 ## 13. Сокращение прав и работа без диска
 
