@@ -10,6 +10,8 @@
 
 [Задание](https://elearning.usm.md/mod/assign/view.php?id=349110) · [Теория](https://elearning.usm.md/mod/lesson/view.php?id=348278)
 
+[Отчёт в репозитории приложения](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/docs/lab8/README.md)
+
 ## Цель
 
 Перенести TimeCapsule с машин EC2 на задачи ECS Fargate. Автоматизировать проверку кода и выпуск образов. Сохранить PostgreSQL в RDS, вложения в S3, сессии в DynamoDB и события SNS из ЛР7.
