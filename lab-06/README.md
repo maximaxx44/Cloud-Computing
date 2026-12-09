@@ -10,6 +10,8 @@
 
 [Задание в Moodle](https://elearning.usm.md/mod/assign/view.php?id=346635)
 
+[Отчёт в репозитории приложения](https://github.com/maxim-orlov-cloud/timecapsule/blob/main/docs/lab6/README.md)
+
 ## 1. Балансировщик
 
 Для базового стенда восстановил `lab6-alb` в публичных подсетях `eu-central-1a` и `eu-central-1b`. Слушатель HTTP на порту 80 направлял запросы в существующую группу `lab6-tg`. Она проверяла путь `/health` каждые 10 секунд и ожидала код 200. Группа безопасности веб-серверов принимала HTTP от `lab6-alb-sg`, а SSH - от группы бастиона.
