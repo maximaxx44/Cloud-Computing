@@ -74,7 +74,7 @@
 
 SSH до базы работал через bastion, но установка PostgreSQL без доступа к репозиторию завершилась по тайм-ауту с кодом 124.
 
-С рабочего компьютера в Windows PowerShell подключился к серверу приложения через bastion. Команды `hostname`, `whoami` и `ip -4 -brief address` подтвердили вход под `ec2-user` на сервер с адресом `10.7.0.20`.
+С рабочего компьютера в Windows PowerShell подключился к серверу приложения по SSH через bastion. Алиас `app` использовал `ProxyJump bastion`. Команды `hostname`, `whoami` и `ip -4 -brief address` подтвердили вход под `ec2-user` на сервер с приватным адресом `10.7.0.20`.
 
 ![Результат SSH с рабочего компьютера](screenshots/35-ssh-workstation.png)
 
